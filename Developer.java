@@ -79,7 +79,7 @@ public class Developer extends User {
         }
     }
     private void update_bugs(Scanner input)
-       {viewassignedBugs();
+       {view_Bugs();
        if(assignedbugs.isEmpty())
          {return;}
        //check if s/he has no bugs
