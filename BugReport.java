@@ -9,7 +9,7 @@ public class BugReport{
     public  BugReport(int bugId, String bugTitle, String bugdescription,
                      Severity severity, int projectId){
 
-                      this.bugId = bugId;
+        this.bugId = bugId;
     this.bugTitle = bugTitle;
     this.bugdiscription = bugdescription;
     this.severity = severity;
