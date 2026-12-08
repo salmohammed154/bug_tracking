@@ -71,7 +71,7 @@ public class Tester extends User
         for (BugReport bug : allBugs)
         {if (bug.getReporterId() == this.getUserId())
         //check if this user is who created the bug
-            {System.out.println("bug_ID: " + bug.getId());
+            {System.out.println("bug_ID: " + bug.getBugId());
              System.out.println("project_ID: " + bug.getProjectId());
              System.out.println("title: " + bug.getTitle());
              System.out.println("status: " + bug.getStatus());
