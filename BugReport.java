@@ -44,7 +44,7 @@ public int getAssignedDeveloperId() { return assignedDeveloperId; }
 
 public boolean assignTo(User developer) {  // to assign a bug to a developer and check if the user i am trying to assign to is from type developer
 
-    if (developer == null || !(developer instanceof Developer)) { // instance of is a method in java to check if a specific object is an instance of specific class
+    if (developer == null || !(developer instanceof Developer)) { // instance of is a operator  in java to check if a specific object is an instance of specific class
         System.out.println("Cannot assign bug:  user must be a Developer.");
         return false;
     }
@@ -56,6 +56,10 @@ public boolean assignTo(User developer) {  // to assign a bug to a developer and
 
     return true;
 }
+
+
+
+
 
      public boolean changeStatus(BugStatus newStatus, User actor) {
     if (newStatus == null || actor == null) {
@@ -95,7 +99,21 @@ public boolean assignTo(User developer) {  // to assign a bug to a developer and
 
     this.status = newStatus;
     return true;
-}
+}    
+   
+   public String toFileLine() {// this method is just to organize the file 
+        return bugId + "|" + bugTitle + "|" + bugdescription + "|" +
+               status + "|" + severity + "|" + projectId + "|" + assignedDeveloperId;
+    }
+
+    @Override
+    public String toString() {//  override it to print an organized ,understandable string to the user 
+        return "[Bug " + bugId + "] " + bugTitle +
+               " | Status: " + status +
+               " | Severity: " + severity +
+               " | ProjectID: " + projectId +
+               " | AssignedDevID: " + assignedDeveloperId;
+    }
 
 }
 
