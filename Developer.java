@@ -110,7 +110,7 @@ public class Developer extends User {
           {newstatus = BugStatus.FIXED;}
         //for the developer choices
 
-        boolean updated = target.changestatus(newstatus, this);
+        boolean updated = target.changeStatus(newstatus, this);
         if (updated) {
             System.out.println("Success: Bug status updated");
         } else {

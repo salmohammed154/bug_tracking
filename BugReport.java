@@ -42,7 +42,7 @@ public int getAssignedDeveloperId() { return assignedDeveloperId; }
 
 
 
-public boolean assignTo(User developer) {  // to assign a bug to a developer and check if the user i am trying to assign to is from type developer
+public boolean assignTo(User developer) {  // to assign a bug to a developer and check if the user i am trying to assign to is from type developer //and change status from new to assigned
 
     if (developer == null || !(developer instanceof Developer)) { // instance of is a operator  in java to check if a specific object is an instance of specific class
         System.out.println("Cannot assign bug:  user must be a Developer.");
