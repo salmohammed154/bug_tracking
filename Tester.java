@@ -11,7 +11,7 @@ public class Tester extends User
           {System.out.println(" Tester Menu " + getName());
             System.out.println("1. Report a new bug");
             System.out.println("2. View bugs reported by me");
-            System.out.println("3. Verify a fixed bug (FIXED -> VERIFIED / REOPENED)");
+            System.out.println("3. Verify a fixed bug (FIXED -> CLOSED / IN_PROGRESS)");
             System.out.println("4. Add comment to a bug");
             System.out.println("5. Logout");
             choice = InputHelper.readInRange("Enter your choice: ", 1, 5);
@@ -56,11 +56,10 @@ public class Tester extends User
              {System.out.println("Invalid severity(LOW, MEDIUM, HIGH, CRITICAL)");}
         }
 
-        BugReport newBug = new BugReport(projectId, title, description, severity, this.getUserId());
+        BugReport newBug = new BugReport(BugManager.getNextBugId(), title, description, severity, projectId, this.getUserId());
         BugManager.addBug(newBug);
 
-        System.out.println("Bug reported successfully! Status set to OPEN.");}
-
+        System.out.println("Bug reported successfully! Status set to NEW.");}
 
     private void viewMyReportedBugs() {
         System.out.println(" Bugs Reported by " + getName() );
@@ -97,28 +96,31 @@ public class Tester extends User
           {System.out.println("You can only verify bugs that have status FIXED. Current status of this bug: " + bug.getStatus());
             return;}
 
-        System.out.println("1. Mark as VERIFIED (bug is fixed)");
-        System.out.println("2. Mark as REOPENED (bug still exists)");
+        System.out.println("1. Mark as CLOSED (bug is fixed)");
+        System.out.println("2. Mark as IN PROGRESS (bug still exists)");
         int decision = InputHelper.readInRange("Enter your choice: ", 1, 2);
 
         BugStatus oldStatus = bug.getStatus();
         //it saves the old status before changes for the history log(history on the bug from the first day till the last)
 
-        if (decision == 1)
-         {bug.setStatus(BugStatus.VERIFIED);
-             //updates the status of the bug to verified
-            String note = InputHelper.readString("Enter verification note: ");
-            BugManager.addHistory(new BugHistory(bugId, this.getUsername(), oldStatus, BugStatus.VERIFIED, note));
-            //the bug id ,tester who verified the bug name,old status,new status,note on how or why it is verified
-            System.out.println("Bug marked as VERIFIED.");}
-        else
-          {bug.setStatus(BugStatus.REOPENED);
-              //reopened means that the bug is not fixed yet
-            String note = InputHelper.readString("Enter reason for reopening: ");
-              BugManager.addHistory(new BugHistory(bugId, this.getUsername(), oldStatus, BugStatus.REOPENED, note));
-              //the bug id ,tester who verified the bug name,old status,new status,note on how or why it is reopened
-              System.out.println("Bug REOPENED.");}
-    }
+            if (decision == 1) {
+                if (bug.changeStatus(BugStatus.CLOSED, this)) {
+                    //updates the status of the bug to verified
+                    String note = InputHelper.readString("Enter verification note: ");
+                    BugManager.addHistory(new BugHistory(bugId, this.getUsername(), oldStatus, BugStatus.CLOSED, note));
+                    //the bug id ,tester who verified the bug name,old status,new status,note on how or why it is closed
+                    System.out.println("Bug marked as CLOSED.");
+                }
+            } else {
+                if (bug.changeStatus(BugStatus.IN_PROGRESS, this)) {
+                    //reopened means that the bug is not fixed yet
+                    String note = InputHelper.readString("Enter reason for reopening: ");
+                    BugManager.addHistory(new BugHistory(bugId, this.getUsername(), oldStatus, BugStatus.IN_PROGRESS, note));
+                    //the bug id ,tester who verified the bug name,old status,new status,note on how or why it is in progress
+                    System.out.println("Bug moved back to IN_PROGRESS.");
+                }
+            }
+        }
 
 
     private void add_Comment() {
