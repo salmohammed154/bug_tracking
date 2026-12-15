@@ -2,7 +2,7 @@ import java.util.ArrayList;
 
 public class BugManager {
  private ArrayList<BugReport> bugs;
- // every status change and comment of every bug (bonus: bug history). It is saved in history.txt
+ // every status change and comment of every bug. It is saved in history.txt
  private ArrayList<BugHistory> history = new ArrayList<>();
  private ProjectManager project ;
 
@@ -41,6 +41,7 @@ public class BugManager {
 
     }
 
+
     public void createBug(User actor,String bugTitle, String bugdescription,Severity severity,int projectId){
          if(actor == null || !(actor instanceof Tester)){
                 System.out.println("you do not have the authority to create bug report");
@@ -64,15 +65,16 @@ public class BugManager {
          }
         }
         int newBugId = maxId + 1;
-        // the reporter is the tester who calls this method, so every bug knows who reported it
+        
+        // the reporter is the tester who calls this method, so every bug knows who reported it 
         BugReport newBug = new BugReport(newBugId, bugTitle.trim(), bugdescription.trim(), severity, projectId, actor.getUserId());
         bugs.add(newBug);
         System.out.println("Bug created successfully with ID: " + newBugId);
 
     }
 
-    // Used by FileManager when reading bugs.txt: the bug already has its id and status.
-    // Returns false for a duplicate id so the same bug is not loaded twice.
+    // used by FileManager when reading bugs.txt: the bug already has its id and status.
+    // returns false for a duplicate id so the same bug is not loaded twice
     public boolean addLoadedBug(BugReport bug) {
         if (bug == null || findById(bug.getBugId()) != null) {
             return false;
@@ -82,9 +84,11 @@ public class BugManager {
     }
 
 
+
+
     /// 
 
-    public ArrayList<BugReport> getBugsByProject(int projectId) {
+    public ArrayList<BugReport> getBugsByProject(int  projectId) {
     if (bugs == null) {
         return new ArrayList<>();
     }
@@ -92,10 +96,9 @@ public class BugManager {
     }
     ////
     
-    // The handout says "Admin or Tester can assign a bug to a Developer"
     public boolean assignBug(int bugId, User developer, User actor){
-         if (actor == null || !(actor instanceof Tester || actor instanceof Admin)){
-          System.out.println("Permission denied: only an Admin or a Tester can assign bugs.");
+         if (actor == null || !(actor instanceof Tester )){
+          System.out.println("Permission denied: only a Tester can assign bugs.");
           return false;
          }
          BugReport bug = findById(bugId);
@@ -103,11 +106,12 @@ public class BugManager {
         System.out.println("Bug not found with ID: " + bugId);
         return false;
         }
-         BugStatus oldStatus = bug.getStatus();// saved before the change, for the history
+         BugStatus oldStatus = bug.getStatus();// save the old status before the change, for the history
          boolean assigned = bug.assignTo(developer,actor);
          if (assigned) {
             // the developer keeps a list of his bugs (his menu shows it), so we add the bug to it.
             // assignTo already checked that "developer" is really a Developer, so the cast is safe
+            // we cast it becuase developer was from the general type user so we cast it to be able to use addassigendbug 
             ((Developer) developer).addassignedbug(bug);
             if (bug.getStatus() != oldStatus) {
                 history.add(new BugHistory(bugId, actor.getUsername(), oldStatus, bug.getStatus(),
@@ -117,36 +121,42 @@ public class BugManager {
          return assigned;
 
     }
-    
-    public boolean updateBugStatus(int bugId, BugStatus newStatus, User actor) {// updateBugStatus  مبتغيرش الحالة بنفسها؛ هي بس بتلاقي البلاغ وتسلّم الباقي  لدالة البلاغ
-        return updateBugStatus(bugId, newStatus, actor, "");
-    }
 
-    // the same, and when the change worked it also writes a history entry (who, from, to, note)
-    public boolean updateBugStatus(int bugId, BugStatus newStatus, User actor, String note) {
+
+
+
+public boolean updateBugStatus(int bugId, BugStatus newStatus, User actor) {// overloading if the user want it to change status without add a note
+    return updateBugStatus(bugId, newStatus, actor, "");
+}
+
+    
+    public boolean updateBugStatus(int bugId, BugStatus newStatus, User actor, String note) {// updateBugStatus  مبتغيرش الحالة بنفسها؛ هي بس بتلاقي البلاغ وتسلّم الباقي  لدالة البلاغ
     BugReport bug = findById(bugId);
     if (bug == null) {
         System.out.println("Bug not found with ID: " + bugId);
         return false;
     }
 
-    BugStatus oldStatus = bug.getStatus();// saved BEFORE the change
+    BugStatus oldStatus = bug.getStatus();// saved before the change for the bug history 
     boolean changed = bug.changeStatus(newStatus, actor);
     if (changed) {
         history.add(new BugHistory(bugId, actor.getUsername(), oldStatus, newStatus, note));
     }
     return changed;
-}
+    }
 
-  // Adds an entry to the history (the Tester menu and the Developer menu use it for comments)
-  public void addHistory(BugHistory entry) {
+
+    // if there is an entry and it is not null add it to the history 'entry' is every transaction happend to the bug report 
+    // and to protect el history from nullpointerexception and prevent any one from sending null to the function
+   public void addHistory(BugHistory entry) { 
     if (entry != null) {
         history.add(entry);
     }
-  }
+}
 
-  // all the history entries of ONE bug, to show them in a menu
-  public ArrayList<BugHistory> getHistoryForBug(int bugId) {
+
+ // search all the history entries of one  bug, to show them in a menu
+public ArrayList<BugHistory> getHistoryForBug(int bugId) {
     ArrayList<BugHistory> result = new ArrayList<>();
     for (BugHistory h : history) {
         if (h.getBugId() == bugId) {
@@ -154,18 +164,23 @@ public class BugManager {
         }
     }
     return result;
-  }
+}
 
-  // a COPY, so other classes can't change our list without using our methods
-  public ArrayList<BugHistory> getHistory() {
+ // a COPY, so other classes can't change our list without using our methods
+public ArrayList<BugHistory> getHistory() {
     return new ArrayList<>(history);
-  }
+}
 
-  // a COPY of the bugs list (the bugs themselves are the same objects)
-  public ArrayList<BugReport> getAllBugs() {
+/*
+لو كلاس تاني عمل .clear() أو .remove(...) أو .add(...) على اللي رجع
+هيأثر على النسخة المؤقتة الجديدة بس، والقائمة الأصلية bugs اللي جوه 
+BugManager هتفضل سليمة ومفيش حاجة اتمسحت منها.
+*/
+
+// a COPY, so other classes can't change our list without using our methods
+public ArrayList<BugReport> getAllBugs() {
     return new ArrayList<>(bugs);
 }
  
-
 
 }
