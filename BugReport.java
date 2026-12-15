@@ -5,8 +5,9 @@ public class BugReport{
     private BugStatus status;       
     private Severity severity;      
     private int projectId;
-    private int reporterId;         // the tester who reported the bug (0 = unknown)
     private int assignedDeveloperId;
+    private int reporterId ; // the tester who reported the bug 
+    
     public  BugReport(int bugId, String bugTitle, String bugdescription, // constructor for creating new report
     Severity severity, int projectId){
     this.bugId = bugId;
@@ -27,7 +28,6 @@ public BugReport(int bugId, String bugTitle, String bugdescription,
     this.reporterId = reporterId;
 }
 
-
 //overloading ,, to read from the file 
 public BugReport(int bugId, String bugTitle, String bugdescription,
                  BugStatus status, Severity severity,
@@ -38,7 +38,6 @@ public BugReport(int bugId, String bugTitle, String bugdescription,
     this.status = status;                          
     this.severity = severity;
     this.projectId = projectId;
-    this.reporterId = 0;
     this.assignedDeveloperId = assignedDeveloperId; 
 }
 
@@ -50,6 +49,7 @@ public BugReport(int bugId, String bugTitle, String bugdescription,
     this.reporterId = reporterId;
 }
 
+
 // getters
 public int getBugId()  { return bugId; }
 public String getTitle()  { return bugTitle; }
@@ -60,9 +60,10 @@ public int getProjectId(){ return projectId; }
 public int getReporterId() { return reporterId; }
 public int getAssignedDeveloperId() { return assignedDeveloperId; }
 
-// Used by FileManager if the developer saved in the file does not exist anymore.
-// 0 means "no developer". The status is not touched here.
+// used by FileManager if the developer saved in the file does not exist anymore 
+// 0 means no developer The status is not touched here
 public void clearAssignment() { this.assignedDeveloperId = 0; }
+
 
 
 public boolean assignTo(User developer, User actor) {
@@ -91,7 +92,7 @@ public boolean assignTo(User developer, User actor) {
 
 
 
-     public boolean changeStatus(BugStatus newStatus, User actor) {
+    public boolean changeStatus(BugStatus newStatus, User actor) {
     if (newStatus == null || actor == null) {
         System.out.println("Cannot change status: invalid status or user.");
         return false;
