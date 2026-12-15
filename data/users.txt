@@ -1,0 +1,3 @@
+ADMIN|1|Administrator|admin@bugtracker.com|admin|admin123
+DEVELOPER|12|salma|salm@gmail.com|sal123|salm222
+TESTER|13|hmed|hmed@gmail.com|hmed12|ahmed122
