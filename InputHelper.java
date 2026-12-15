@@ -1,4 +1,5 @@
 import java.util.Scanner;
+
 public class InputHelper{  // we use this class to validate the inputs to perevent any unexpected behavior
    private static final  Scanner input = new Scanner(System.in);// static here to make all methods use the same object without the need to createe new one everywhere,,on class lvl
    private  InputHelper () {
@@ -31,13 +32,13 @@ public class InputHelper{  // we use this class to validate the inputs to pereve
         System.out.println("input cannot be empty, try again.");
     }
     }
-
-    // Reads one line and accepts an EMPTY line (for optional fields like the description).
-    // The Admin menu uses it instead of its own Scanner: two Scanners on System.in can
-    // swallow each other's input, so the whole program must read through this one Scanner.
-    public static String readLine() {
+    
+    //reads one line and accepts an EMPTY line (for optional fields)
+       public static String readLine() {
         return input.nextLine();
     }
+
+
 
     public static int readInRange(String message, int min, int max) {
         while (true) {
@@ -48,6 +49,9 @@ public class InputHelper{  // we use this class to validate the inputs to pereve
             System.out.println("Please enter a number between " + min + " and " + max + ".");
         }
     }
+
+
+
     public static boolean readYesNo(String message) {
         while (true) {
             System.out.print(message + " (y/n): ");
